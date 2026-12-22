@@ -295,7 +295,7 @@ func constructSessionWorker(ctx context.Context, serviceClient client.Client, lo
 	options.EnableSessionWorker = true
 	options.MaxConcurrentWorkflowTaskExecutionSize = 2 // minimum number allowed by Temporal
 	options.MaxConcurrentActivityExecutionSize = 2     // to limit the number of (CPU intensive) process running concurrently
-	options.MaxConcurrentSessionExecutionSize = 10
+	options.MaxConcurrentSessionExecutionSize = 20
 
 	w := worker.New(serviceClient, taskQueue, options)
 	runOD := &fileparameter.RunWorkflow{
@@ -325,6 +325,7 @@ func buildWorkerOptions(ctx context.Context, logger *zap.Logger) worker.Options 
 	logger.Info("Using env config for NUM_DECISION_POLLERS", zap.Int("NUM_DECISION_POLLERS", numDecisionPollers))
 
 	workerOptions := worker.Options{
+		WorkerStopTimeout:                       25 * time.Second,
 		BackgroundActivityContext:               ctx,
 		MaxConcurrentWorkflowTaskPollers:        numDecisionPollers,
 		MaxConcurrentActivityTaskPollers:        8 * numDecisionPollers,

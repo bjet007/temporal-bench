@@ -38,7 +38,7 @@ func ProcessData(ctx context.Context, args ProcessDataParams) (*ProcessDataResul
 		return nil, err
 	}
 	logger.Info("Starting CPU Intensive Process...", "duration", args.Duration.String(), "ContextDir", args.ContextDir)
-	runCPULoad(args.CoresCount, args.Duration, args.Percentage)
+	runCPULoad(ctx, args.CoresCount, args.Duration, args.Percentage)
 	logger.Info("CPU Intensive Process Completed, saving result...", "ResultDir", args.ResultDir)
 
 	// Calculate checksum
@@ -63,7 +63,7 @@ func ProcessData(ctx context.Context, args ProcessDataParams) (*ProcessDataResul
 
 // RunCPULoad run CPU load in specify cores count and percentage
 // Taken from https://github.com/vikyd/go-cpu-load
-func runCPULoad(coresCount int, duration time.Duration, percentage int) {
+func runCPULoad(ctx context.Context, coresCount int, duration time.Duration, percentage int) {
 	runtime.GOMAXPROCS(coresCount)
 
 	// second     ,s  * 1
@@ -83,7 +83,7 @@ func runCPULoad(coresCount int, duration time.Duration, percentage int) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			ctx, cancel := context.WithTimeout(context.Background(), duration)
+			ctx, cancel := context.WithTimeout(ctx, duration)
 			defer cancel()
 			runtime.LockOSThread()
 			// endless loop

@@ -146,16 +146,19 @@ func (wf *RunWorkflow) processFile(ctx workflow.Context, executionInfo workflow.
 		return err
 	}
 	// Expected Session will leak file on disk, until cleanup activities is implemented
-	defer func() {
-		cleanupCtx, _ := workflow.NewDisconnectedContext(ctx)
-		_, cleanupErr := wf.cleanupWorkDir(cleanupCtx, activities.CleanupWorkDirArgs{
-			Root:          workDir.Root,
-			HostTaskQueue: workDir.HostTaskQueue,
-		})
-		if cleanupErr != nil {
-			workflowLogger.Warn("Workflow Cleanup failed...", "Error", cleanupErr)
-		}
-	}()
+	/*
+		defer func() {
+
+			cleanupCtx, _ := workflow.NewDisconnectedContext(ctx)
+			_, cleanupErr := wf.cleanupWorkDir(cleanupCtx, activities.CleanupWorkDirArgs{
+				Root:          workDir.Root,
+				HostTaskQueue: workDir.HostTaskQueue,
+			})
+			if cleanupErr != nil {
+				workflowLogger.Warn("Workflow Cleanup failed...", "Error", cleanupErr)
+			}
+		}()
+	*/
 
 	_, err = wf.generateData(sessionCtx, activities.GenerateDataParams{
 		ContextDir:  workDir.ContextDir,
